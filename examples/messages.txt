@@ -1,0 +1,14 @@
+# Sample commit messages for gitbackfill
+# Blank lines and lines starting with '#' are ignored.
+# Messages are consumed strictly in order (one per scheduled commit, max 200 chars).
+
+docs: initialize study log
+notes: review binary search and complexity bounds
+practice: implement stack and queue exercises
+practice: solve two-pointer array problems
+docs: summarize hash table collision strategies
+practice: write recursive tree traversal examples
+refactor: clean up helper naming in practice notes
+tests: add edge-case assertions for linked list helpers
+docs: document graph BFS and DFS notes
+notes: wrap up weekly algorithms review
