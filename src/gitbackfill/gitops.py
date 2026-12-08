@@ -99,8 +99,11 @@ class SubprocessGitClient:
         if not raw_date:
             return None
 
+        # Python 3.10's datetime.fromisoformat does not accept a trailing 'Z' (Git %aI uses 'Z'
+        # for UTC on some platforms/versions).
+        normalized_date = f"{raw_date[:-1]}+00:00" if raw_date.endswith(("Z", "z")) else raw_date
         try:
-            parsed = datetime.fromisoformat(raw_date)
+            parsed = datetime.fromisoformat(normalized_date)
         except ValueError as exc:
             raise GitError(f"Unable to parse git commit date '{raw_date}': {exc}") from exc
 

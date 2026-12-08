@@ -20,6 +20,12 @@ from gitbackfill.schedule import build_schedule
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
 
 
+def _parse_iso_datetime(value: str) -> datetime:
+    # Python 3.10 fromisoformat does not support trailing 'Z'.
+    normalized = f"{value[:-1]}+00:00" if value.endswith(("Z", "z")) else value
+    return datetime.fromisoformat(normalized)
+
+
 def _git(repo: Path, *args: str) -> str:
     proc = subprocess.run(
         ["git", *args],
@@ -85,10 +91,10 @@ def test_full_pipeline_creates_chronological_commits(tmp_path: Path) -> None:
     raw_subjects = _git(repo, "log", "--reverse", "--format=%s").splitlines()
 
     assert len(raw_dates) == 3
-    parsed_dates = [datetime.fromisoformat(d) for d in raw_dates]
+    parsed_dates = [_parse_iso_datetime(d) for d in raw_dates]
     assert all(parsed_dates[i] < parsed_dates[i + 1] for i in range(len(parsed_dates) - 1))
     assert parsed_dates == [commit.when for commit in plan]
-    assert [datetime.fromisoformat(d) for d in raw_committer_dates] == [c.when for c in plan]
+    assert [_parse_iso_datetime(d) for d in raw_committer_dates] == [c.when for c in plan]
     assert raw_subjects == ["init project notes", "add parser module", "write unit tests"]
 
     log_lines = (repo / "LOG.md").read_text(encoding="utf-8").splitlines()
